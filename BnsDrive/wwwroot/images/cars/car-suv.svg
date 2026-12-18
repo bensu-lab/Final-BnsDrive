@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="400" height="220">
+  <defs>
+    <linearGradient id="bgSuv" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9ecef"/>
+      <stop offset="100%" stop-color="#dee2e6"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bgSuv)"/>
+  <ellipse cx="200" cy="174" rx="140" ry="10" fill="#adb5bd" opacity="0.5"/>
+  <path d="M58 142 L72 98 L128 74 L278 74 L322 104 L345 115 L345 148 L55 148 Z" fill="#198754"/>
+  <path d="M134 82 L270 82 L305 106 L112 106 Z" fill="#d1e7dd"/>
+  <circle cx="112" cy="150" r="25" fill="#212529"/>
+  <circle cx="112" cy="150" r="11" fill="#ced4da"/>
+  <circle cx="288" cy="150" r="25" fill="#212529"/>
+  <circle cx="288" cy="150" r="11" fill="#ced4da"/>
+  <text x="200" y="34" font-family="Segoe UI, sans-serif" font-size="14" font-weight="bold" fill="#495057" text-anchor="middle">SUV</text>
+</svg>

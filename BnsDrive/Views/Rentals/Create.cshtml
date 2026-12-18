@@ -1,0 +1,130 @@
+@model RentalCreateViewModel
+@{
+    ViewData["Title"] = "Araç Kiralama Talebi";
+    var dailyPrice = Model.Vehicle?.DailyPrice ?? 0;
+}
+
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Araç Özeti -->
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm">
+                <img src="@Model.Vehicle?.ImageUrl" class="card-img-top p-4 bg-white" alt="@Model.Vehicle?.Brand @Model.Vehicle?.Model" style="height: 220px; object-fit: contain;" />
+                <div class="card-body">
+                    <span class="badge bg-secondary mb-2">@Model.Vehicle?.Category?.Name</span>
+                    <h4 class="fw-bold mb-1">@Model.Vehicle?.Brand @Model.Vehicle?.Model</h4>
+                    <p class="text-muted small mb-3">@Model.Vehicle?.Year Model • @Model.Vehicle?.FuelType • @Model.Vehicle?.Transmission</p>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                        <span class="text-muted">Günlük Kira Bedeli:</span>
+                        <span class="fs-5 fw-bold text-primary">@dailyPrice.ToString("N0") ₺</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kiralama Formu -->
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3">Kiralama Tarihlerini Seçin</h4>
+                    <form asp-action="Create" method="post">
+                        <input type="hidden" asp-for="VehicleId" />
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="StartDate" class="form-label fw-semibold"></label>
+                                <input asp-for="StartDate" id="startDate" type="date" class="form-control" />
+                                <span asp-validation-for="StartDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="EndDate" class="form-label fw-semibold"></label>
+                                <input asp-for="EndDate" id="endDate" type="date" class="form-control" />
+                                <span asp-validation-for="EndDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Teslim saati veya ek talebiniz varsa belirtebilirsiniz..."></textarea>
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                        </div>
+                        <!-- Otomatik Fiyat Hesaplama Özeti -->
+                        <div class="alert alert-warning bg-warning bg-opacity-10 border-warning d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <div class="small text-muted">Toplam Kiralama Süresi</div>
+                                <strong id="totalDaysText">2 Gün</strong>
+                                <div id="discountBadge" class="d-none mt-1">
+                                    <span class="badge bg-success">%15 Uzun Süre İndirimi (7+ Gün)</span>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="small text-muted">Tahmini Toplam Tutar</div>
+                                <div id="originalPriceText" class="small text-muted text-decoration-line-through d-none"></div>
+                                <strong class="fs-4 text-dark" id="totalPriceText">@((dailyPrice * 2).ToString("N0")) ₺</strong>
+                            </div>
+                        </div>
+                        
+
+                        <div class="d-flex gap-2">
+                            <a asp-controller="Vehicles" asp-action="Details" asp-route-id="@Model.VehicleId" class="btn btn-outline-secondary">
+                                Vazgeç
+                            </a>
+                            <button type="submit" class="btn btn-warning fw-semibold flex-grow-1 py-2">
+                                <i class="bi bi-send-check me-1"></i>Kiralama Talebini Gönder
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const dailyPrice = @dailyPrice.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        function calculateTotal() {
+            const startVal = document.getElementById("startDate").value;
+            const endVal = document.getElementById("endDate").value;
+
+            if (!startVal || !endVal) return;
+
+            const start = new Date(startVal);
+            const end = new Date(endVal);
+            const diffTime = end - start;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            const badge = document.getElementById("discountBadge");
+            const origEl = document.getElementById("originalPriceText");
+
+            if (diffDays > 0) {
+                const originalTotal = diffDays * dailyPrice;
+                let finalTotal = originalTotal;
+
+                if (diffDays >= 7) {
+                    finalTotal = Math.round(originalTotal * 0.85);
+                    badge.classList.remove("d-none");
+                    origEl.classList.remove("d-none");
+                    origEl.textContent = originalTotal.toLocaleString("tr-TR") + " ₺";
+                } else {
+                    badge.classList.add("d-none");
+                    origEl.classList.add("d-none");
+                }
+
+                document.getElementById("totalDaysText").textContent = diffDays + " Gün";
+                document.getElementById("totalPriceText").textContent = finalTotal.toLocaleString("tr-TR") + " ₺";
+            } else {
+                badge.classList.add("d-none");
+                origEl.classList.add("d-none");
+                document.getElementById("totalDaysText").textContent = "Geçersiz tarih aralığı";
+                document.getElementById("totalPriceText").textContent = "-";
+            }
+        }
+
+        document.getElementById("startDate").addEventListener("change", calculateTotal);
+        document.getElementById("endDate").addEventListener("change", calculateTotal);
+        calculateTotal();
+    </script>
+}

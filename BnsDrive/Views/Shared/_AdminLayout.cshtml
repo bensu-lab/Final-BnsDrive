@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BnsDrive Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="d-flex min-vh-100">
+        <!-- Sol Antrasit Yönetim Menüsü -->
+        <aside class="bg-bns-dark text-white p-3 d-flex flex-column" style="width: 260px; min-width: 260px;">
+            <a asp-controller="Admin" asp-action="Index" class="text-white text-decoration-none d-flex align-items-center gap-2 mb-4 px-2 pt-2">
+                <i class="bi bi-speedometer text-bns-orange fs-4"></i>
+                <span class="fs-5 fw-bold">Bns<span class="text-bns-orange">Drive</span> <small class="text-white-50 fw-normal fs-6">Admin</small></span>
+            </a>
+
+            <ul class="nav nav-pills flex-column gap-1 mb-auto">
+                <li class="nav-item">
+                    <a class="nav-link text-white admin-nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                       asp-controller="Admin" asp-action="Index">
+                        <i class="bi bi-speedometer2 me-2"></i>Genel Bakış &amp; Grafikler
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white admin-nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Vehicle") == true ? "active" : "")"
+                       asp-controller="Admin" asp-action="Vehicles">
+                        <i class="bi bi-car-front me-2"></i>Araç Yönetimi
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white admin-nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Categories" ? "active" : "")"
+                       asp-controller="Admin" asp-action="Categories">
+                        <i class="bi bi-tags me-2"></i>Kategoriler
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white admin-nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Rentals" ? "active" : "")"
+                       asp-controller="Admin" asp-action="Rentals">
+                        <i class="bi bi-calendar-check me-2"></i>Kiralama Talepleri
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white admin-nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Users" ? "active" : "")"
+                       asp-controller="Admin" asp-action="Users">
+                        <i class="bi bi-people me-2"></i>Kullanıcılar &amp; Roller
+                    </a>
+                </li>
+            </ul>
+
+            <hr class="border-secondary" />
+            <a class="btn btn-outline-light btn-sm mb-2" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-globe me-1"></i>Siteye Dön
+            </a>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-danger btn-sm w-100">
+                    <i class="bi bi-box-arrow-right me-1"></i>Çıkış Yap
+                </button>
+            </form>
+        </aside>
+
+        <!-- Sağ İçerik Alanı -->
+        <div class="flex-grow-1 d-flex flex-column">
+            <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center shadow-sm">
+                <h5 class="mb-0 fw-bold">@ViewData["Title"]</h5>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="position-relative">
+                        <a asp-controller="Admin" asp-action="Rentals" class="btn btn-light border btn-sm position-relative" title="Canlı Kiralama Bildirimleri">
+                            <i class="bi bi-bell-fill text-bns-orange"></i>
+                            <span id="signalr-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
+                                0
+                            </span>
+                        </a>
+                    </div>
+                    <span class="text-muted small fw-semibold">
+                        <i class="bi bi-shield-lock text-bns-orange me-1"></i>@User.Identity?.Name
+                    </span>
+                </div>
+            </header>
+
+            <main class="p-4 flex-grow-1">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- SignalR Canlı Bildirim Toast Kutusu -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="signalr-toast-container"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/rentalHub")
+            .withAutomaticReconnect()
+            .build();
+
+        connection.on("ReceiveRentalNotification", function (data) {
+            const badge = document.getElementById("signalr-badge");
+            const currentCount = parseInt(badge.textContent || "0", 10) + 1;
+            badge.textContent = currentCount;
+            badge.classList.remove("d-none");
+
+            const container = document.getElementById("signalr-toast-container");
+            const toastHtml = `
+                <div class="toast show border-0 shadow-lg" role="alert">
+                    <div class="toast-header bg-bns-dark text-white">
+                        <i class="bi bi-bell-fill text-bns-orange me-2"></i>
+                        <strong class="me-auto">Yeni Kiralama Talebi!</strong>
+                        <small>${data.createdAt}</small>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body bg-white">
+                        <strong>${data.customerName}</strong>, <strong>${data.vehicleName}</strong> için talep oluşturdu.<br/>
+                        <small class="text-muted">${data.dateRange} • <strong class="text-bns-orange">${data.totalPrice}</strong></small>
+                    </div>
+                </div>`;
+            container.insertAdjacentHTML("beforeend", toastHtml);
+
+            const pendingCounter = document.getElementById("pending-rentals-count");
+            if (pendingCounter) {
+                pendingCounter.textContent = parseInt(pendingCounter.textContent || "0", 10) + 1;
+            }
+        });
+
+        connection.start().catch(err => console.error("SignalR bağlantı hatası:", err));
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

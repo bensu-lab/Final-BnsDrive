@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="400" height="220">
+  <defs>
+    <linearGradient id="bgElec" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e7f5ff"/>
+      <stop offset="100%" stop-color="#d0ebff"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bgElec)"/>
+  <ellipse cx="200" cy="174" rx="135" ry="10" fill="#74c0fc" opacity="0.5"/>
+  <path d="M65 142 L82 100 L142 78 L272 78 L322 108 L342 122 L342 148 L60 148 Z" fill="#0dcaf0"/>
+  <path d="M148 86 L264 86 L302 110 L122 110 Z" fill="#e7f5ff"/>
+  <circle cx="115" cy="150" r="23" fill="#212529"/>
+  <circle cx="115" cy="150" r="10" fill="#ced4da"/>
+  <circle cx="285" cy="150" r="23" fill="#212529"/>
+  <circle cx="285" cy="150" r="10" fill="#ced4da"/>
+  <text x="200" y="34" font-family="Segoe UI, sans-serif" font-size="14" font-weight="bold" fill="#0c5460" text-anchor="middle">ELEKTRİKLİ</text>
+</svg>

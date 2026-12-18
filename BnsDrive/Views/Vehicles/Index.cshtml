@@ -1,0 +1,116 @@
+@model List<Vehicle>
+@{
+    ViewData["Title"] = "Araç Filomuz";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    int? selectedCat = ViewBag.SelectedCategoryId;
+    string? startDate = ViewBag.StartDate;
+    string? endDate = ViewBag.EndDate;
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Araç Filomuz</h2>
+        <p class="text-muted">Tarih, kategori, yakıt veya vites seçerek sayfa yenilenmeden (AJAX) müsait araçları listeleyebilirsiniz.</p>
+    </div>
+
+    <!-- Filtreleme Paneli -->
+    <div class="card border-0 shadow-sm mb-4 rounded-4">
+        <div class="card-body p-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small text-muted">MARKA / MODEL</label>
+                    <input type="text" id="filterSearch" class="form-control" placeholder="Örn: BMW, Tesla..." />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold small text-muted">KATEGORİ</label>
+                    <select id="filterCategory" class="form-select">
+                        <option value="">Tümü</option>
+                        @foreach (var cat in categories)
+                        {
+                            if (selectedCat == cat.Id)
+                            {
+                                <option value="@cat.Id" selected>@cat.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold small text-muted">YAKIT</label>
+                    <select id="filterFuel" class="form-select">
+                        <option value="">Tümü</option>
+                        <option value="Benzin">Benzin</option>
+                        <option value="Dizel">Dizel</option>
+                        <option value="Hibrit">Hibrit</option>
+                        <option value="Elektrik">Elektrik</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold small text-muted">VİTES</label>
+                    <select id="filterTransmission" class="form-select">
+                        <option value="">Tümü</option>
+                        <option value="Otomatik">Otomatik</option>
+                        <option value="Manuel">Manuel</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <input type="date" id="filterStartDate" value="@startDate" class="form-control form-control-sm" title="Alış Tarihi" />
+                    <input type="date" id="filterEndDate" value="@endDate" class="form-control form-control-sm" title="Teslim Tarihi" />
+                    <button type="button" id="btnResetFilters" class="btn btn-outline-secondary btn-sm" title="Filtreleri Sıfırla">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AJAX Sonuçlarının Yerleşeceği Alan -->
+    <div id="vehicleListContainer" class="row g-4">
+        <partial name="_VehicleListPartial" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            function loadFilteredVehicles() {
+                const params = {
+                    categoryId: $("#filterCategory").val(),
+                    fuelType: $("#filterFuel").val(),
+                    transmission: $("#filterTransmission").val(),
+                    searchText: $("#filterSearch").val(),
+                    startDate: $("#filterStartDate").val(),
+                    endDate: $("#filterEndDate").val()
+                };
+
+                $.ajax({
+                    url: '@Url.Action("FilterVehicles", "Vehicles")',
+                    type: 'GET',
+                    data: params,
+                    success: function (htmlResult) {
+                        $("#vehicleListContainer").html(htmlResult);
+                    },
+                    error: function () {
+                        alert("Araçlar filtrelenirken bir hata oluştu.");
+                    }
+                });
+            }
+
+            $("#filterCategory, #filterFuel, #filterTransmission, #filterStartDate, #filterEndDate").on("change", loadFilteredVehicles);
+            $("#filterSearch").on("keyup", loadFilteredVehicles);
+
+            $("#btnResetFilters").on("click", function () {
+                $("#filterSearch").val("");
+                $("#filterCategory").val("");
+                $("#filterFuel").val("");
+                $("#filterTransmission").val("");
+                $("#filterStartDate").val("");
+                $("#filterEndDate").val("");
+                loadFilteredVehicles();
+            });
+        });
+    </script>
+}

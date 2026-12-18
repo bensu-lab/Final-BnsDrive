@@ -1,0 +1,91 @@
+@model List<Vehicle>
+@{
+    ViewData["Title"] = "Araç Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-muted mb-0">Sistemdeki tüm araçları görüntüleyebilir, düzenleyebilir veya silebilirsiniz.</p>
+    <a asp-action="CreateVehicle" class="btn btn-warning fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Yeni Araç Ekle
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Görsel</th>
+                    <th>Marka / Model</th>
+                    <th>Kategori</th>
+                    <th>Plaka</th>
+                    <th>Günlük Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var car in Model)
+                {
+                    <tr id="vehicle-row-@car.Id">
+                        <td>
+                            <img src="@car.ImageUrl" alt="@car.Brand" style="width: 64px; height: 42px; object-fit: contain;" class="bg-light rounded p-1" />
+                        </td>
+                        <td>
+                            <div class="fw-bold">@car.Brand @car.Model</div>
+                            <small class="text-muted">@car.Year • @car.FuelType • @car.Transmission</small>
+                        </td>
+                        <td><span class="badge bg-secondary">@car.Category?.Name</span></td>
+                        <td><code>@car.PlateNumber</code></td>
+                        <td class="fw-bold">@car.DailyPrice.ToString("N0") ₺</td>
+                        <td>
+                            @if (car.IsAvailable)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Pasif</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="EditVehicle" asp-route-id="@car.Id" class="btn btn-sm btn-outline-primary me-1">
+                                <i class="bi bi-pencil"></i> Düzenle
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-delete-vehicle" data-id="@car.Id">
+                                <i class="bi bi-trash"></i> Sil
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).on("click", ".btn-delete-vehicle", function () {
+            const vehicleId = $(this).data("id");
+            if (!confirm("Bu aracı silmek istediğinize emin misiniz?")) return;
+
+            $.ajax({
+                url: '@Url.Action("DeleteVehicle", "Admin")',
+                type: 'POST',
+                data: { id: vehicleId },
+                success: function (res) {
+                    if (res.success) {
+                        $("#vehicle-row-" + vehicleId).fadeOut(300, function () {
+                            $(this).remove();
+                        });
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Silme işlemi sırasında bir hata oluştu.");
+                }
+            });
+        });
+    </script>
+}

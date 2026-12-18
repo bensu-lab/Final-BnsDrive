@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="400" height="220">
+  <defs>
+    <linearGradient id="bgSedan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9ecef"/>
+      <stop offset="100%" stop-color="#dee2e6"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bgSedan)"/>
+  <ellipse cx="200" cy="172" rx="135" ry="10" fill="#adb5bd" opacity="0.5"/>
+  <path d="M65 140 L85 110 L145 85 L255 85 L310 112 L340 122 L345 148 L58 148 Z" fill="#0d6efd"/>
+  <path d="M150 92 L248 92 L292 114 L125 114 Z" fill="#cfe2ff"/>
+  <circle cx="115" cy="150" r="22" fill="#212529"/>
+  <circle cx="115" cy="150" r="10" fill="#ced4da"/>
+  <circle cx="285" cy="150" r="22" fill="#212529"/>
+  <circle cx="285" cy="150" r="10" fill="#ced4da"/>
+  <text x="200" y="34" font-family="Segoe UI, sans-serif" font-size="14" font-weight="bold" fill="#495057" text-anchor="middle">SEDAN</text>
+</svg>

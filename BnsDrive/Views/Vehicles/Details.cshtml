@@ -1,0 +1,177 @@
+@model VehicleDetailsViewModel
+@{
+    var car = Model.Vehicle;
+    ViewData["Title"] = $"{car.Brand} {car.Model}";
+}
+
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-dark">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Vehicles" asp-action="Index" class="text-decoration-none text-dark">Araç Filosu</a></li>
+            <li class="breadcrumb-item active text-bns-orange fw-semibold">@car.Brand @car.Model</li>
+        </ol>
+    </nav>
+
+    <!-- Araç Detay Kartı -->
+    <div class="card border-0 shadow-sm overflow-hidden rounded-4 mb-5">
+        <div class="row g-0">
+            <div class="col-md-6 bg-white d-flex align-items-center justify-content-center p-0 border-end">
+                <img src="@car.ImageUrl"
+                     onerror="this.onerror=null;this.src='/images/cars/car-sedan.svg';"
+                     alt="@car.Brand @car.Model" class="w-100 h-100" style="min-height: 360px; max-height: 440px; object-fit: cover;" />
+            </div>
+            <div class="col-md-6 p-4 p-lg-5 d-flex flex-column bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-bns-dark px-3 py-2">@car.Category?.Name</span>
+                    @if (car.IsAvailable)
+                    {
+                        <span class="badge bg-success px-3 py-2">Kiralamaya Müsait</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger px-3 py-2">Şu An Kiralanamaz</span>
+                    }
+                </div>
+
+                <h2 class="fw-bold mb-1 mt-2">@car.Brand @car.Model</h2>
+                <div class="d-flex align-items-center gap-3 text-muted mb-3">
+                    <span>@car.Year Model • Plaka: @car.PlateNumber</span>
+                    @if (Model.Reviews.Any())
+                    {
+                        <span class="text-warning fw-bold">
+                            <i class="bi bi-star-fill me-1"></i>@Model.AverageRating / 5
+                            <small class="text-muted fw-normal">(@Model.Reviews.Count yorum)</small>
+                        </span>
+                    }
+                </div>
+
+                <p class="text-secondary mb-4">
+                    @(string.IsNullOrWhiteSpace(car.Description) ? "Bakımları düzenli olarak yapılmış, konforlu ve güvenli kiralık araç." : car.Description)
+                </p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block">Yakıt Türü</small>
+                            <strong><i class="bi bi-fuel-pump me-1 text-bns-orange"></i>@car.FuelType</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block">Vites</small>
+                            <strong><i class="bi bi-gear me-1 text-bns-orange"></i>@car.Transmission</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block">Koltuk Kapasitesi</small>
+                            <strong><i class="bi bi-people me-1 text-bns-orange"></i>@car.SeatCount Kişi</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block">Günlük Ücret</small>
+                            <strong class="text-bns-orange fs-5">@car.DailyPrice.ToString("N0") ₺</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-auto d-flex gap-2">
+                    <a asp-controller="Vehicles" asp-action="Index" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-arrow-left me-1"></i>Geri
+                    </a>
+                    @if (car.IsAvailable)
+                    {
+                        <a asp-controller="Rentals" asp-action="Create" asp-route-vehicleId="@car.Id" class="btn btn-bns-orange flex-grow-1 py-2">
+                            <i class="bi bi-calendar-check me-2"></i>Kiralama Talebi Oluştur
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Müşteri Yorumları ve Puanlama Bölümü -->
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <h4 class="fw-bold mb-3">
+                <i class="bi bi-chat-quote text-bns-orange me-2"></i>Müşteri Değerlendirmeleri (@Model.Reviews.Count)
+            </h4>
+
+            @if (!Model.Reviews.Any())
+            {
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body text-center py-4 text-muted">
+                        Bu araç için henüz yorum yapılmamış. İlk yorumu siz yapabilirsiniz!
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <div class="card border-0 shadow-sm rounded-4">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="fw-bold">@review.AppUser?.FullName</div>
+                                    <small class="text-muted">@review.CreatedAt.ToString("dd.MM.yyyy")</small>
+                                </div>
+                                <div class="mb-2 text-warning">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="bi @(i <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </div>
+                                <p class="mb-0 text-secondary">@review.Comment</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Aracı Değerlendir</h5>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="Vehicles" asp-action="AddReview" method="post">
+                            <input type="hidden" name="vehicleId" value="@car.Id" />
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Puanınız</label>
+                                <select name="newRating" class="form-select">
+                                    <option value="5">5 Yıldız - Mükemmel</option>
+                                    <option value="4">4 Yıldız - Çok İyi</option>
+                                    <option value="3">3 Yıldız - Ortalama</option>
+                                    <option value="2">2 Yıldız - Geliştirilebilir</option>
+                                    <option value="1">1 Yıldız - Kötü</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Yorumunuz</label>
+                                <textarea name="newComment" class="form-control" rows="3" required placeholder="Araç hakkındaki deneyiminizi paylaşın..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-bns-orange w-100">
+                                <i class="bi bi-send me-1"></i>Yorumu Gönder
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-3">Yorum yapabilmek için hesabınıza giriş yapmanız gerekmektedir.</p>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark w-100">
+                            Giriş Yap
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,116 @@
+@model List<Rental>
+@{
+    ViewData["Title"] = "Kiralama Talepleri";
+}
+
+<p class="text-muted mb-4">
+    Kullanıcıların oluşturduğu kiralama taleplerini sayfa yenilenmeden (AJAX) onaylayabilir veya reddedebilirsiniz.
+</p>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="rentalsTable">
+            <thead class="table-light">
+                <tr>
+                    <th>Müşteri</th>
+                    <th>Araç</th>
+                    <th>Tarihler</th>
+                    <th>Tutar</th>
+                    <th>Not</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Henüz kiralama talebi bulunmuyor.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr id="rental-row-@item.Id">
+                            <td>
+                                <div class="fw-bold">@item.AppUser?.FullName</div>
+                                <small class="text-muted">@item.AppUser?.Email • @item.AppUser?.PhoneNumber</small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.Vehicle?.Brand @item.Vehicle?.Model</div>
+                                <small class="text-muted">@item.Vehicle?.PlateNumber</small>
+                            </td>
+                            <td>
+                                @item.StartDate.ToString("dd.MM.yyyy") - @item.EndDate.ToString("dd.MM.yyyy")
+                            </td>
+                            <td class="fw-bold text-primary">@item.TotalPrice.ToString("N0") ₺</td>
+                            <td class="small text-muted">@(string.IsNullOrWhiteSpace(item.Notes) ? "-" : item.Notes)</td>
+                            <td id="status-badge-@item.Id">
+                                @switch (item.Status)
+                                {
+                                    case RentalStatus.Pending:
+                                        <span class="badge bg-warning text-dark">Beklemede</span>
+                                        break;
+                                    case RentalStatus.Approved:
+                                        <span class="badge bg-success">Onaylandı</span>
+                                        break;
+                                    case RentalStatus.Rejected:
+                                        <span class="badge bg-danger">Reddedildi</span>
+                                        break;
+                                    case RentalStatus.Cancelled:
+                                        <span class="badge bg-secondary">İptal Edildi</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-end" id="actions-@item.Id">
+                                @if (item.Status == RentalStatus.Pending)
+                                {
+                                    <button type="button" class="btn btn-sm btn-success btn-status-update me-1"
+                                            data-id="@item.Id" data-status="1">
+                                        <i class="bi bi-check-lg"></i> Onayla
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-danger btn-status-update"
+                                            data-id="@item.Id" data-status="2">
+                                        <i class="bi bi-x-lg"></i> Reddet
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">İşlem Yapıldı</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).on("click", ".btn-status-update", function () {
+            const rentalId = $(this).data("id");
+            const newStatus = $(this).data("status");
+
+            $.ajax({
+                url: '@Url.Action("UpdateRentalStatus", "Admin")',
+                type: 'POST',
+                data: { id: rentalId, status: newStatus },
+                success: function (res) {
+                    if (res.success) {
+                        const badgeClass = res.statusCode === 1 ? "bg-success" : "bg-danger";
+                        $("#status-badge-" + rentalId).html(`<span class="badge ${badgeClass}">${res.statusText}</span>`);
+                        $("#actions-" + rentalId).html(`<span class="text-muted small">İşlem Yapıldı</span>`);
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Durum güncellenirken hata oluştu.");
+                }
+            });
+        });
+    </script>
+}
